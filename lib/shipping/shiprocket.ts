@@ -39,6 +39,10 @@ import type {
   TrackingStatusResult,
 } from "./provider";
 import { manualShippingProvider } from "./manual";
+import {
+  buildShiprocketAssignAwbBody,
+  buildShiprocketCreateOrderPayload,
+} from "./shiprocket-payloads";
 
 const SHIPROCKET_BASE_URL = "https://apiv2.shiprocket.in/v1/external";
 
@@ -51,10 +55,12 @@ interface ShiprocketCreateResponse {
 }
 
 interface ShiprocketAwbResponse {
+  awb_assign_status?: number;
   response?: {
     data?: {
       awb_code?: string;
       courier_name?: string;
+      courier_company_id?: number;
       label_url?: string;
     };
   };
@@ -194,53 +200,7 @@ export class ShiprocketShippingProvider implements ShippingProvider {
 
   async createShipment(order: OrderWithItemsAndVariants): Promise<CreateShipmentResult> {
     const settings = await getSettings();
-    const pickupLocation = settings.shiprocketPickupLocation || "Primary";
-
-    const addr =
-      typeof order.shippingAddress === "object" && order.shippingAddress !== null
-        ? (order.shippingAddress as Record<string, unknown>)
-        : {};
-
-    const lineItems = order.items.map((item) => {
-      // Use ProductVariant.sku when present, otherwise variantId (never productId-size)
-      const sku = item.variant?.sku?.trim() || item.variantId;
-      // Net paid value per item
-      const netPaise = item.unitPrice * item.qty - (item.discountPaise || 0);
-      const unitNetPaise = Math.max(100, Math.round(netPaise / item.qty));
-
-      return {
-        name: item.name,
-        sku,
-        units: item.qty,
-        selling_price: (unitNetPaise / 100).toFixed(2),
-      };
-    });
-
-    const isCod = order.paymentMethod === "COD";
-
-    const payload = {
-      order_id: order.displayId,
-      order_date: order.createdAt.toISOString().replace("T", " ").substring(0, 19),
-      pickup_location: pickupLocation,
-      billing_customer_name: order.customerName,
-      billing_last_name: "",
-      billing_address: addr.line1 || addr.street || "Address",
-      billing_address_2: addr.line2 || "",
-      billing_city: addr.city || "City",
-      billing_pincode: addr.pincode || addr.postalCode || "141001",
-      billing_state: addr.state || "Punjab",
-      billing_country: "India",
-      billing_email: order.customerEmail || (typeof addr.email === "string" ? addr.email : ""),
-      billing_phone: order.customerPhone || (typeof addr.phone === "string" ? addr.phone : ""),
-      shipping_is_billing: true,
-      order_items: lineItems,
-      payment_method: isCod ? "COD" : "Prepaid",
-      sub_total: (order.total / 100).toFixed(2),
-      length: 15,
-      breadth: 12,
-      height: 5,
-      weight: 0.5,
-    };
+    const payload = buildShiprocketCreateOrderPayload(order, settings);
 
     const res = await this.request<ShiprocketCreateResponse>("/orders/create/adhoc", {
       method: "POST",
@@ -262,13 +222,19 @@ export class ShiprocketShippingProvider implements ShippingProvider {
     };
   }
 
-  async assignAwb(providerShipmentId: string): Promise<AssignAwbResult> {
+  async assignAwb(
+    providerShipmentId: string,
+    courierId?: string | number
+  ): Promise<AssignAwbResult> {
+    const body = buildShiprocketAssignAwbBody(providerShipmentId, courierId);
     const res = await this.request<ShiprocketAwbResponse>("/courier/assign/awb", {
       method: "POST",
-      body: JSON.stringify({
-        shipment_id: Number(providerShipmentId) || providerShipmentId,
-      }),
+      body: JSON.stringify(body),
     });
+
+    if (res?.awb_assign_status !== undefined && res.awb_assign_status !== 1) {
+      throw new Error("Shiprocket AWB assignment was not successful");
+    }
 
     const awbData = res?.response?.data;
     const awb = awbData?.awb_code || res?.awb_code;

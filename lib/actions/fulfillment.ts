@@ -235,10 +235,7 @@ export async function createShipmentAction(orderId: string) {
 
   if (!awb && createRes.providerShipmentId) {
     try {
-      const assignRes = await provider.assignAwb(
-        createRes.providerShipmentId,
-        createRes.providerOrderId
-      );
+      const assignRes = await provider.assignAwb(createRes.providerShipmentId);
       awb = assignRes.awb;
       courierName = assignRes.courierName;
       trackingUrl = assignRes.trackingUrl;

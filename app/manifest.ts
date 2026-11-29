@@ -1,14 +1,13 @@
 import type { MetadataRoute } from "next";
 import { getBusinessProfile } from "@/lib/site/business";
+import { FALLBACK_STORE_NAME } from "@/lib/store-identity";
 
 export const dynamic = "force-dynamic";
 
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const profile = await getBusinessProfile().catch(() => null);
-  const name = profile?.displayName || "Habitt";
-  const description =
-    profile?.tagline ||
-    "Heavier fabrics, honest fits. Habitt makes clothes with a quiet weight to them.";
+  const name = profile?.displayName || FALLBACK_STORE_NAME;
+  const description = profile?.tagline || "";
 
   return {
     name,

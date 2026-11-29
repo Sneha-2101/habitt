@@ -91,6 +91,13 @@ export default async function AdminSettingsPage() {
           seoIndexingEnabled: settings.seoIndexingEnabled,
           googleSiteVerification: settings.googleSiteVerification,
           ogDefaultImageUrl: settings.ogDefaultImageUrl,
+          storeDisplayName: settings.storeDisplayName,
+          pickupState: settings.pickupState,
+          pickupEmail: settings.pickupEmail,
+          defaultParcelWeightGrams: settings.defaultParcelWeightGrams,
+          defaultParcelLengthCm: settings.defaultParcelLengthCm,
+          defaultParcelBreadthCm: settings.defaultParcelBreadthCm,
+          defaultParcelHeightCm: settings.defaultParcelHeightCm,
         }}
       />
     </main>

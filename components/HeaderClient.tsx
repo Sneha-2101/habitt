@@ -12,9 +12,11 @@ import { useCartStore } from "@/lib/cart-store";
 export default function HeaderClient({
   isStaff: initialIsStaff = false,
   isLoggedIn: initialIsLoggedIn = false,
+  storeName = "Online Store",
 }: {
   isStaff?: boolean;
   isLoggedIn?: boolean;
+  storeName?: string;
 }) {
   const { data: session } = useSession();
   const { isOpen, open, close } = useCartStore();
@@ -64,12 +66,12 @@ export default function HeaderClient({
             )}
           </nav>
 
-          {/* Center/brand: habitt logo */}
+          {/* Center/brand: store logo */}
           <Link href="/" className="flex items-center justify-center">
             {!logoError ? (
               <Image
                 src="/logo.png"
-                alt="habitt"
+                alt={storeName}
                 width={130}
                 height={40}
                 className="h-7 w-auto object-contain"
@@ -78,7 +80,7 @@ export default function HeaderClient({
               />
             ) : (
               <span className="font-display italic font-semibold text-xl tracking-tight text-brand">
-                habitt
+                {storeName}
               </span>
             )}
           </Link>

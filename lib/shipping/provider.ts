@@ -37,7 +37,7 @@ export interface TrackingStatusResult {
 export interface ShippingProvider {
   readonly name: "MANUAL" | "SHIPROCKET";
   createShipment(order: OrderWithItemsAndVariants): Promise<CreateShipmentResult>;
-  assignAwb(providerShipmentId: string, providerOrderId?: string): Promise<AssignAwbResult>;
+  assignAwb(providerShipmentId: string, courierId?: string | number): Promise<AssignAwbResult>;
   schedulePickup(providerShipmentId: string, pickupDate?: Date): Promise<{ success: boolean }>;
   track(awb: string): Promise<TrackingStatusResult>;
   cancel(providerShipmentId: string, awb?: string): Promise<{ success: boolean }>;

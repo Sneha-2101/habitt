@@ -1,6 +1,7 @@
 import { getSettings } from "@/lib/settings";
 
 export interface BusinessProfileInput {
+  storeDisplayName?: string | null;
   legalName?: string | null;
   businessName?: string | null;
   businessTagline?: string | null;
@@ -96,7 +97,7 @@ export function buildBusinessProfile(settings: BusinessProfileInput): BusinessPr
 
   return {
     legalName: clean(settings.legalName),
-    displayName: clean(settings.businessName),
+    displayName: clean(settings.storeDisplayName) ?? clean(settings.businessName),
     tagline: clean(settings.businessTagline),
     addressLine1,
     addressLine2,

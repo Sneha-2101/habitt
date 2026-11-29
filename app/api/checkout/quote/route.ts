@@ -90,8 +90,13 @@ export async function POST(req: Request) {
     type: g.type,
   }));
 
+  const { getSettings } = await import("@/lib/settings");
+  const { getStoreDisplayName } = await import("@/lib/store-identity");
+  const settings = await getSettings();
+
   return NextResponse.json({
     ...quote,
+    storeName: getStoreDisplayName(settings),
     items: sanitizedItems,
     appliedOffers: sanitizedAppliedOffers,
     gifts: sanitizedGifts,

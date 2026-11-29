@@ -255,6 +255,13 @@ model SiteSettings {
   googleSiteVerification        String?
   ogDefaultImageUrl             String?
   influencerCookieDays          Int        @default(30)
+  storeDisplayName              String     @default("")
+  pickupState                   String     @default("")
+  pickupEmail                   String     @default("")
+  defaultParcelWeightGrams      Int        @default(500)
+  defaultParcelLengthCm         Int        @default(25)
+  defaultParcelBreadthCm        Int        @default(20)
+  defaultParcelHeightCm         Int        @default(5)
   updatedAt                     DateTime   @updatedAt
 }
 

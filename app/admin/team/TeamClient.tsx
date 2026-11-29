@@ -200,7 +200,7 @@ export default function TeamClient({
             type="email"
             value={newEmail}
             onChange={(e) => setNewEmail(e.target.value)}
-            placeholder="colleague@habitt.com"
+            placeholder="colleague@example.com"
             required
             className="flex-1 px-3 py-2 border border-stone text-xs rounded-xs focus:outline-none focus:border-ink"
           />

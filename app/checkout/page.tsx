@@ -304,7 +304,7 @@ export default function CheckoutPage() {
         amount: data.amount,
         currency: data.currency,
         order_id: data.razorpayOrderId,
-        name: "Habitt",
+        name: (quote as { storeName?: string } | null)?.storeName || "Online Store",
         prefill: { name: form.name, contact: form.phone, email: form.email },
         handler: async (response: Record<string, string>) => {
           const verifyRes = await fetch("/api/checkout/verify", {

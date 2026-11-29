@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import AdminGstForm from "./AdminGstForm";
 
 export const metadata = {
-  title: "GST & Invoicing — Admin | Habitt",
+  title: "GST & Invoicing — Admin",
 };
 
 export default async function AdminGstPage() {

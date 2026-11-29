@@ -75,7 +75,8 @@ const settingsSchema = z.object({
   gstFeeRate: z.number().min(0).max(100).optional(),
   invoicePrefix: z.string().trim().min(1).max(10).optional(),
   businessName: z.string().trim().min(1, "Business name is required").optional(),
-  businessTagline: z.string().trim().optional(),
+  businessTagline: z.string().trim().max(160, "Tagline must be at most 160 characters").optional(),
+  storeDisplayName: z.string().trim().max(80, "Store display name must be at most 80 characters").optional(),
   supportEmail: z.string().trim().email("Invalid support email address").optional(),
   orderSenderEmail: z.string().trim().email("Invalid order sender email address").optional(),
   businessAddress: z.string().nullish(),
@@ -113,11 +114,24 @@ const settingsSchema = z.object({
   businessAddressLine1: z.string().nullish(),
   businessAddressLine2: z.string().nullish(),
   businessCity: z.string().nullish(),
-  pickupAddressLine1: z.string().nullish(),
-  pickupAddressLine2: z.string().nullish(),
-  pickupCity: z.string().nullish(),
+  pickupAddressLine1: z.string().trim().max(120, "Pickup address line 1 must be at most 120 characters").nullish(),
+  pickupAddressLine2: z.string().trim().max(120, "Pickup address line 2 must be at most 120 characters").nullish(),
+  pickupCity: z.string().trim().max(80, "Pickup city must be at most 80 characters").nullish(),
+  pickupState: z.string().trim().max(80, "Pickup state must be at most 80 characters").optional(),
   pickupPincode: optionalPincodeSchema,
   pickupPhone: optionalPhoneSchema,
+  pickupEmail: z
+    .string()
+    .trim()
+    .max(120)
+    .refine((val) => val === "" || z.string().email().safeParse(val).success, {
+      message: "Invalid pickup email address",
+    })
+    .optional(),
+  defaultParcelWeightGrams: z.number().int().min(1).max(30000).optional(),
+  defaultParcelLengthCm: z.number().int().min(1).max(200).optional(),
+  defaultParcelBreadthCm: z.number().int().min(1).max(200).optional(),
+  defaultParcelHeightCm: z.number().int().min(1).max(200).optional(),
   ordersEmail: optionalEmailSchema,
   replyToEmail: optionalEmailSchema,
   dispatchHandlingNote: z.string().nullish(),
@@ -152,7 +166,11 @@ const settingsSchema = z.object({
 
 function formatAuditValue(key: string, val: unknown): unknown {
   if (val === undefined || val === null) return null;
-  if (key.toLowerCase().includes("gstin") && typeof val === "string") {
+  const lower = key.toLowerCase();
+  if (lower.includes("phone") || lower.includes("address")) {
+    return "[redacted]";
+  }
+  if (lower.includes("gstin") && typeof val === "string") {
     return val.length > 4 ? `***${val.slice(-4)}` : val;
   }
   if (typeof val === "string") {
@@ -179,6 +197,23 @@ export async function updateSettings(data: UpdateSiteSettingsInput) {
     staff.role !== "OWNER"
   ) {
     throw new Error("Only the store Owner can change search engine indexing settings.");
+  }
+
+  const ownerOnlyIdentityOrParcel =
+    (validated.storeDisplayName !== undefined && validated.storeDisplayName !== current.storeDisplayName) ||
+    (validated.pickupState !== undefined && validated.pickupState !== current.pickupState) ||
+    (validated.pickupEmail !== undefined && validated.pickupEmail !== current.pickupEmail) ||
+    (validated.defaultParcelWeightGrams !== undefined &&
+      validated.defaultParcelWeightGrams !== current.defaultParcelWeightGrams) ||
+    (validated.defaultParcelLengthCm !== undefined &&
+      validated.defaultParcelLengthCm !== current.defaultParcelLengthCm) ||
+    (validated.defaultParcelBreadthCm !== undefined &&
+      validated.defaultParcelBreadthCm !== current.defaultParcelBreadthCm) ||
+    (validated.defaultParcelHeightCm !== undefined &&
+      validated.defaultParcelHeightCm !== current.defaultParcelHeightCm);
+
+  if (ownerOnlyIdentityOrParcel && staff.role !== "OWNER") {
+    throw new Error("Only the store Owner can change store identity and parcel settings.");
   }
 
   const updated = await prisma.siteSettings.update({
@@ -235,6 +270,25 @@ export async function updateSettings(data: UpdateSiteSettingsInput) {
       seoIndexingEnabled: validated.seoIndexingEnabled !== undefined ? validated.seoIndexingEnabled : current.seoIndexingEnabled,
       googleSiteVerification: validated.googleSiteVerification !== undefined ? validated.googleSiteVerification : current.googleSiteVerification,
       ogDefaultImageUrl: validated.ogDefaultImageUrl !== undefined ? validated.ogDefaultImageUrl : current.ogDefaultImageUrl,
+      storeDisplayName: validated.storeDisplayName !== undefined ? validated.storeDisplayName : current.storeDisplayName,
+      pickupState: validated.pickupState !== undefined ? validated.pickupState : current.pickupState,
+      pickupEmail: validated.pickupEmail !== undefined ? validated.pickupEmail : current.pickupEmail,
+      defaultParcelWeightGrams:
+        validated.defaultParcelWeightGrams !== undefined
+          ? validated.defaultParcelWeightGrams
+          : current.defaultParcelWeightGrams,
+      defaultParcelLengthCm:
+        validated.defaultParcelLengthCm !== undefined
+          ? validated.defaultParcelLengthCm
+          : current.defaultParcelLengthCm,
+      defaultParcelBreadthCm:
+        validated.defaultParcelBreadthCm !== undefined
+          ? validated.defaultParcelBreadthCm
+          : current.defaultParcelBreadthCm,
+      defaultParcelHeightCm:
+        validated.defaultParcelHeightCm !== undefined
+          ? validated.defaultParcelHeightCm
+          : current.defaultParcelHeightCm,
     },
   });
 

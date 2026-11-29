@@ -124,7 +124,7 @@ function StaffLoginForm() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@habitt.com"
+              placeholder="name@example.com"
               required
               disabled={loading}
               className="w-full px-3 py-2 border border-stone rounded-xs text-sm focus:outline-none focus:border-ink"
@@ -215,7 +215,7 @@ export default function StaffLoginPage() {
     <div className="min-h-[70vh] flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <h2 className="text-center font-display text-2xl tracking-tight text-ink">
-          Habitt Staff Portal
+          Staff Portal
         </h2>
         <p className="mt-1 text-center text-xs text-stone-dark">
           Restricted access for authorized personnel only

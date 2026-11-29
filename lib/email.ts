@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getSettings } from "@/lib/settings";
 import { escapeHtml } from "@/lib/escape-html";
 import { maskEmail, safeErrorSummary } from "@/lib/log-redact";
+import { getStoreDisplayName, getStoreTagline } from "@/lib/store-identity";
 
 const resendApiKey = process.env.RESEND_API_KEY;
 const resend = resendApiKey ? new Resend(resendApiKey) : null;
@@ -24,14 +25,14 @@ async function getEmailSenderInfo() {
     } as unknown as Awaited<ReturnType<typeof getSettings>>;
   }
 
-  const businessName = settings.businessName || "";
+  const businessName = getStoreDisplayName(settings);
   const senderEmail = settings.ordersEmail?.trim() || settings.orderSenderEmail?.trim();
   const from =
     process.env.RESEND_FROM_EMAIL ||
     (senderEmail ? (businessName ? `${businessName} <${senderEmail}>` : senderEmail) : "onboarding@resend.dev");
   const replyTo = settings.replyToEmail?.trim() || settings.supportEmail?.trim() || undefined;
 
-  return { from, replyTo, settings, businessName, tagline: settings.businessTagline || "" };
+  return { from, replyTo, settings, businessName, tagline: getStoreTagline(settings) };
 }
 
 export async function sendOrderConfirmationEmail(orderId: string) {
@@ -683,7 +684,7 @@ export async function sendStaffSignInAlertEmail(params: {
     const emailInfo = await getEmailSenderInfo();
     const htmlContent = `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; color: #111; background-color: #faf9f6;">
-        <h2 style="font-size: 20px; font-weight: 600; margin-bottom: 8px;">New sign-in to Habitt admin</h2>
+        <h2 style="font-size: 20px; font-weight: 600; margin-bottom: 8px;">New sign-in to ${escapeHtml(emailInfo.businessName)} admin</h2>
         <p style="color: #666; margin-bottom: 20px; font-size: 14px;">Hi ${escapeHtml(params.name)}, a new sign-in to your admin account was detected.</p>
         <div style="background-color: #ffffff; border: 1px solid #e5e5e5; border-radius: 8px; padding: 16px; margin-bottom: 24px; font-size: 13px;">
           <p style="margin: 0 0 8px 0;"><strong>Time:</strong> ${escapeHtml(params.time)}</p>
@@ -698,7 +699,7 @@ export async function sendStaffSignInAlertEmail(params: {
       from: emailInfo.from,
       replyTo: emailInfo.replyTo,
       to: params.to,
-      subject: `New sign-in to Habitt admin — ${emailInfo.businessName}`,
+      subject: `New sign-in to ${emailInfo.businessName} admin`,
       html: htmlContent,
     });
 

@@ -12,7 +12,7 @@ import { safeErrorSummary } from "@/lib/log-redact";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Wantlist — Habitt",
+  title: "Wantlist",
   description: "Your saved garments and considered pieces.",
   robots: { index: false, follow: false },
 };

@@ -32,7 +32,7 @@ export default async function AdminLayout({
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div className="flex items-center space-x-6">
             <Link href="/admin" className="font-display font-semibold text-ink text-base">
-              Habitt Admin
+              Admin
             </Link>
             <div className="flex space-x-4 text-xs tracking-wider uppercase text-stone-dark font-medium">
               <Link href="/admin" className="hover:text-ink transition-colors">

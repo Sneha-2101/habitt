@@ -48,8 +48,15 @@ interface SettingsFormProps {
     pickupAddressLine1?: string | null;
     pickupAddressLine2?: string | null;
     pickupCity?: string | null;
+    pickupState?: string;
     pickupPincode?: string | null;
     pickupPhone?: string | null;
+    pickupEmail?: string;
+    storeDisplayName?: string;
+    defaultParcelWeightGrams?: number;
+    defaultParcelLengthCm?: number;
+    defaultParcelBreadthCm?: number;
+    defaultParcelHeightCm?: number;
     ordersEmail?: string | null;
     replyToEmail?: string | null;
     dispatchHandlingNote?: string | null;
@@ -108,8 +115,15 @@ export default function AdminSettingsForm({
     pickupAddressLine1: initialSettings.pickupAddressLine1 || "",
     pickupAddressLine2: initialSettings.pickupAddressLine2 || "",
     pickupCity: initialSettings.pickupCity || "",
+    pickupState: initialSettings.pickupState || "",
     pickupPincode: initialSettings.pickupPincode || "",
     pickupPhone: initialSettings.pickupPhone || "",
+    pickupEmail: initialSettings.pickupEmail || "",
+    storeDisplayName: initialSettings.storeDisplayName || "",
+    defaultParcelWeightGrams: initialSettings.defaultParcelWeightGrams ?? 500,
+    defaultParcelLengthCm: initialSettings.defaultParcelLengthCm ?? 25,
+    defaultParcelBreadthCm: initialSettings.defaultParcelBreadthCm ?? 20,
+    defaultParcelHeightCm: initialSettings.defaultParcelHeightCm ?? 5,
     ordersEmail: initialSettings.ordersEmail || "",
     replyToEmail: initialSettings.replyToEmail || "",
     dispatchHandlingNote: initialSettings.dispatchHandlingNote || "",
@@ -175,8 +189,15 @@ export default function AdminSettingsForm({
           pickupAddressLine1: form.pickupAddressLine1.trim() || null,
           pickupAddressLine2: form.pickupAddressLine2.trim() || null,
           pickupCity: form.pickupCity.trim() || null,
+          pickupState: form.pickupState.trim(),
           pickupPincode: form.pickupPincode.trim() || null,
           pickupPhone: form.pickupPhone.trim() || null,
+          pickupEmail: form.pickupEmail.trim(),
+          storeDisplayName: form.storeDisplayName.trim(),
+          defaultParcelWeightGrams: Number(form.defaultParcelWeightGrams) || 500,
+          defaultParcelLengthCm: Number(form.defaultParcelLengthCm) || 25,
+          defaultParcelBreadthCm: Number(form.defaultParcelBreadthCm) || 20,
+          defaultParcelHeightCm: Number(form.defaultParcelHeightCm) || 5,
           ordersEmail: form.ordersEmail.trim() || null,
           replyToEmail: form.replyToEmail.trim() || null,
           dispatchHandlingNote: form.dispatchHandlingNote.trim() || null,
@@ -416,9 +437,9 @@ export default function AdminSettingsForm({
 
             <div>
               <label htmlFor="shiprocketPickupLocation" className="block text-xs font-medium text-ink mb-1">
-                Shiprocket Pickup Location
+                Shiprocket Pickup Nickname
               </label>
-              <p className="text-[11px] text-stone-dark mb-2">Configured warehouse pickup location nickname in your Shiprocket account.</p>
+              <p className="text-[11px] text-stone-dark mb-2">Must match EXACTLY the pickup location name saved in the Shiprocket panel.</p>
               <input
                 type="text"
                 id="shiprocketPickupLocation"
@@ -427,6 +448,107 @@ export default function AdminSettingsForm({
                 className="w-full max-w-md px-3 py-2 border border-stone text-xs rounded-sm focus:outline-none focus:border-ink bg-paper"
                 required
               />
+            </div>
+
+            <div className="pt-4 border-t border-stone/50">
+              <h3 className="text-xs font-semibold text-ink mb-1">Store Identity &amp; Pickup Defaults</h3>
+              <p className="text-[11px] text-stone-dark mb-3">Owner-editable storefront identity and default parcel dimensions for Shiprocket shipments.</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div>
+                  <label htmlFor="storeDisplayName" className="block text-xs font-medium text-ink mb-1">Store Display Name</label>
+                  <input
+                    type="text"
+                    id="storeDisplayName"
+                    maxLength={80}
+                    value={form.storeDisplayName}
+                    onChange={(e) => setForm({ ...form, storeDisplayName: e.target.value })}
+                    className="w-full px-3 py-2 border border-stone text-xs rounded-sm focus:outline-none focus:border-ink bg-paper"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="businessTagline" className="block text-xs font-medium text-ink mb-1">Tagline</label>
+                  <input
+                    type="text"
+                    id="businessTagline"
+                    maxLength={160}
+                    value={form.businessTagline}
+                    onChange={(e) => setForm({ ...form, businessTagline: e.target.value })}
+                    className="w-full px-3 py-2 border border-stone text-xs rounded-sm focus:outline-none focus:border-ink bg-paper"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="pickupState" className="block text-xs font-medium text-ink mb-1">Pickup State</label>
+                  <input
+                    type="text"
+                    id="pickupState"
+                    maxLength={80}
+                    value={form.pickupState}
+                    onChange={(e) => setForm({ ...form, pickupState: e.target.value })}
+                    className="w-full px-3 py-2 border border-stone text-xs rounded-sm focus:outline-none focus:border-ink bg-paper"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="pickupEmail" className="block text-xs font-medium text-ink mb-1">Pickup Email</label>
+                  <input
+                    type="email"
+                    id="pickupEmail"
+                    maxLength={120}
+                    value={form.pickupEmail}
+                    onChange={(e) => setForm({ ...form, pickupEmail: e.target.value })}
+                    className="w-full px-3 py-2 border border-stone text-xs rounded-sm focus:outline-none focus:border-ink bg-paper"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="defaultParcelWeightGrams" className="block text-xs font-medium text-ink mb-1">Default Parcel Weight (grams)</label>
+                  <input
+                    type="number"
+                    id="defaultParcelWeightGrams"
+                    min={1}
+                    max={30000}
+                    value={form.defaultParcelWeightGrams}
+                    onChange={(e) => setForm({ ...form, defaultParcelWeightGrams: Number(e.target.value) })}
+                    className="w-full px-3 py-2 border border-stone text-xs rounded-sm focus:outline-none focus:border-ink bg-paper"
+                  />
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  <div>
+                    <label htmlFor="defaultParcelLengthCm" className="block text-xs font-medium text-ink mb-1">Length (cm)</label>
+                    <input
+                      type="number"
+                      id="defaultParcelLengthCm"
+                      min={1}
+                      max={200}
+                      value={form.defaultParcelLengthCm}
+                      onChange={(e) => setForm({ ...form, defaultParcelLengthCm: Number(e.target.value) })}
+                      className="w-full px-2 py-2 border border-stone text-xs rounded-sm focus:outline-none focus:border-ink bg-paper"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="defaultParcelBreadthCm" className="block text-xs font-medium text-ink mb-1">Breadth (cm)</label>
+                    <input
+                      type="number"
+                      id="defaultParcelBreadthCm"
+                      min={1}
+                      max={200}
+                      value={form.defaultParcelBreadthCm}
+                      onChange={(e) => setForm({ ...form, defaultParcelBreadthCm: Number(e.target.value) })}
+                      className="w-full px-2 py-2 border border-stone text-xs rounded-sm focus:outline-none focus:border-ink bg-paper"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="defaultParcelHeightCm" className="block text-xs font-medium text-ink mb-1">Height (cm)</label>
+                    <input
+                      type="number"
+                      id="defaultParcelHeightCm"
+                      min={1}
+                      max={200}
+                      value={form.defaultParcelHeightCm}
+                      onChange={(e) => setForm({ ...form, defaultParcelHeightCm: Number(e.target.value) })}
+                      className="w-full px-2 py-2 border border-stone text-xs rounded-sm focus:outline-none focus:border-ink bg-paper"
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
 
             <div>
@@ -523,7 +645,7 @@ export default function AdminSettingsForm({
               <input
                 type="text"
                 id="legalName"
-                placeholder="e.g. Habitt Apparel Private Limited"
+                placeholder="e.g. Store Apparel Private Limited"
                 value={form.legalName}
                 onChange={(e) => setForm({ ...form, legalName: e.target.value })}
                 className="w-full max-w-md px-3 py-2 border border-stone text-xs rounded-sm focus:outline-none focus:border-ink bg-paper"

@@ -18,7 +18,7 @@ export default function SizeGuideModal({ category, sizeChartUrl, onClose }: Size
         </div>
 
         <p className="text-xs text-stone-dark leading-relaxed">
-          All measurements are in inches. Habitt garments are tailored for a comfortable, honest fit with a relaxed silhouette.
+          All measurements are in inches. Garments are tailored for a comfortable, honest fit with a relaxed silhouette.
         </p>
 
         <div className="overflow-x-auto">

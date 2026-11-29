@@ -54,6 +54,13 @@ export interface UpdateSiteSettingsInput {
   seoIndexingEnabled?: boolean;
   googleSiteVerification?: string | null;
   ogDefaultImageUrl?: string | null;
+  storeDisplayName?: string;
+  pickupState?: string;
+  pickupEmail?: string;
+  defaultParcelWeightGrams?: number;
+  defaultParcelLengthCm?: number;
+  defaultParcelBreadthCm?: number;
+  defaultParcelHeightCm?: number;
 }
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
@@ -67,8 +74,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   gstEnabled: false,
   gstRate: 0.0,
   gstin: null,
-  businessName: "habitt",
-  businessTagline: "Minimalist Apparel Essentials",
+  businessName: "",
+  businessTagline: "",
   supportEmail: "",
   orderSenderEmail: "",
   businessAddress: null,
@@ -126,6 +133,13 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   googleSiteVerification: null,
   ogDefaultImageUrl: null,
   influencerCookieDays: 30,
+  storeDisplayName: "",
+  pickupState: "",
+  pickupEmail: "",
+  defaultParcelWeightGrams: 500,
+  defaultParcelLengthCm: 25,
+  defaultParcelBreadthCm: 20,
+  defaultParcelHeightCm: 5,
   updatedAt: new Date(0),
 };
 

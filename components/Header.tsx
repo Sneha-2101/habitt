@@ -1,10 +1,14 @@
 import HeaderClient from "./HeaderClient";
 import CartSync from "./CartSync";
+import { getSettings } from "@/lib/settings";
+import { getStoreDisplayName } from "@/lib/store-identity";
 
-export default function Header() {
+export default async function Header() {
+  const settings = await getSettings();
+  const storeName = getStoreDisplayName(settings);
   return (
     <>
-      <HeaderClient />
+      <HeaderClient storeName={storeName} />
       <CartSync />
     </>
   );
