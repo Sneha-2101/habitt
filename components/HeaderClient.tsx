@@ -8,11 +8,12 @@ import { useSession } from "next-auth/react";
 import CartIndicator from "./CartIndicator";
 import CartDrawer from "./CartDrawer";
 import { useCartStore } from "@/lib/cart-store";
+import { FALLBACK_STORE_NAME } from "@/lib/store-identity";
 
 export default function HeaderClient({
   isStaff: initialIsStaff = false,
   isLoggedIn: initialIsLoggedIn = false,
-  storeName = "Online Store",
+  storeName = FALLBACK_STORE_NAME,
 }: {
   isStaff?: boolean;
   isLoggedIn?: boolean;

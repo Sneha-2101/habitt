@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import * as Sentry from "@sentry/nextjs";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { markOrderPaid } from "@/lib/orders/mark-paid";
@@ -110,6 +111,7 @@ export async function POST(req: Request) {
       // Event already processed
       return new Response("Duplicate webhook event", { status: 200 });
     }
+    Sentry.captureException(err, { tags: { area: "webhook", route: "/api/webhooks/razorpay" } });
     console.error("Razorpay webhook processing error:", safeErrorSummary(err));
     return new Response("Processing error", { status: 500 });
   }

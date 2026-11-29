@@ -105,3 +105,26 @@ All cron endpoints require `GET` with header `Authorization: Bearer <CRON_SECRET
 
 - Confirm `NEXT_PUBLIC_META_PIXEL_ID` if Meta Pixel tracking will be enabled at launch.
 - Confirm external cron scheduler setup for `/api/cron/outbox` (1 min) and `/api/cron/wallet-expiry` / `/api/cron/rewards` / `/api/cron/shipment-sync` / `/api/cron/ticket-sla` if on Vercel Hobby.
+
+---
+
+## 7. Sentry & Store Identity Launch Steps
+
+- Set `NEXT_PUBLIC_SENTRY_DSN` in Vercel **before** running the production build so both runtime reporting and the `connect-src` CSP host are included.
+- After switching `Content-Security-Policy-Report-Only` to enforcing in `next.config.mjs`, confirm `connect-src` allows your Sentry ingest host.
+- Optional later: configure source map upload (requires owner's `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, and `SENTRY_PROJECT`).
+- In `/admin/settings`, fill in **Store Display Name**, **Business Tagline**, and all **Pickup Address / Parcel** defaults (`pickupAddressLine1`, `pickupCity`, `pickupState`, `pickupPincode`, `pickupPhone`, `pickupEmail`).
+- Confirm in the Shiprocket panel that a pickup location named exactly `Primary` exists (or update `shiprocketPickupLocation` in `/admin/settings` to match your Shiprocket pickup nickname).
+- Run one real Shiprocket sandbox shipment (create shipment + assign AWB) before launch.
+
+## 8. E2E Tests (Playwright)
+
+- Run locally against a running server:
+  1. Start the dev or production server (`npm run dev` or `npm run start`).
+  2. Install Chromium once: `npx playwright install chromium`.
+  3. Run: `npm run test:e2e`.
+- **How to remove Playwright later**:
+  1. Run `npm uninstall @playwright/test`.
+  2. Delete `e2e/` and `playwright.config.ts`.
+  3. Remove the `"test:e2e"` script from `package.json`.
+  4. Remove `test-results/` and `playwright-report/` from `.gitignore`.

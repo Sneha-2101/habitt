@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/prisma";
 
 export async function withCronRun<T>(
@@ -46,6 +47,7 @@ export async function withCronRun<T>(
 
     return result;
   } catch (err: unknown) {
+    Sentry.captureException(err, { tags: { area: "cron", route: job } });
     const finishedAt = new Date();
     const errorMsg =
       err instanceof Error ? err.message : "Cron execution failed";

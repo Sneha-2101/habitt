@@ -7,6 +7,7 @@ import Script from "next/script";
 import { useCartStore } from "@/lib/cart-store";
 import { formatINR } from "@/lib/money";
 import { ShippingNote } from "@/lib/pricing/shipping";
+import { FALLBACK_STORE_NAME } from "@/lib/store-identity";
 
 declare global {
   interface Window {
@@ -304,7 +305,7 @@ export default function CheckoutPage() {
         amount: data.amount,
         currency: data.currency,
         order_id: data.razorpayOrderId,
-        name: (quote as { storeName?: string } | null)?.storeName || "Online Store",
+        name: (quote as { storeName?: string } | null)?.storeName || FALLBACK_STORE_NAME,
         prefill: { name: form.name, contact: form.phone, email: form.email },
         handler: async (response: Record<string, string>) => {
           const verifyRes = await fetch("/api/checkout/verify", {
