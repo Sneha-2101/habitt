@@ -554,6 +554,11 @@ export async function POST(req: Request) {
             where: { id: newOrder.id },
             data: { stockDeducted: true },
           });
+
+          const { enqueueOrderConfirmationOutbox } = await import(
+            "@/lib/orders/order-confirmation-outbox"
+          );
+          await enqueueOrderConfirmationOutbox(newOrder.id, tx);
         }
 
         if (isZeroTotal) {
@@ -620,11 +625,6 @@ export async function POST(req: Request) {
 
   // 5. Zero-total order paid completely with store credit
   if (isZeroTotal) {
-    const { sendOrderConfirmationEmail } = await import("@/lib/email");
-    sendOrderConfirmationEmail(createdOrder.id).catch((err) =>
-      console.error("Order confirmation email error:", safeErrorSummary(err))
-    );
-
     return NextResponse.json({
       orderId: createdOrder.id,
       isStoreCredit: true,

@@ -179,7 +179,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <RecordRecentlyViewed
         product={{
           id: product.id,
-          feedContentId: defaultFeedContentId,
           name: product.name,
           slug: product.slug,
           price: product.price,

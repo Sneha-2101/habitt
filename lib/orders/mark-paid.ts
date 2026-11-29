@@ -1,13 +1,12 @@
 import { Prisma } from "@prisma/client";
 import { reserveStock } from "@/lib/stock";
-import { sendOrderConfirmationEmail } from "@/lib/email";
 import { enqueueOutbox } from "@/lib/outbox/enqueue";
 import {
   LATE_CAPTURE_REFUND_OUTBOX_TYPE,
   buildLateCaptureRefundDedupeKey,
   buildLateCaptureRefundOutboxPayload,
 } from "@/lib/orders/late-capture-refund";
-import { safeErrorSummary } from "@/lib/log-redact";
+import { enqueueOrderConfirmationOutbox } from "@/lib/orders/order-confirmation-outbox";
 
 export async function markOrderPaid(
   tx: Prisma.TransactionClient,
@@ -122,12 +121,8 @@ export async function markOrderPaid(
       },
     });
 
-    // 3. After commit, send confirmation email (fire and forget)
-    setTimeout(() => {
-      sendOrderConfirmationEmail(order.id).catch((err) => {
-        console.error("Failed to send order confirmation email:", safeErrorSummary(err));
-      });
-    }, 100);
+    // 3. Enqueue durable order confirmation email inside the same transaction
+    await enqueueOrderConfirmationOutbox(order.id, tx);
   }
 
   return { updated: true };

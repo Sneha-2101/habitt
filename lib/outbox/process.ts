@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 import {
+  sendOrderConfirmationEmail,
   sendShipmentNotificationEmail,
   sendOutForDeliveryEmail,
   sendDeliveredEmail,
@@ -14,6 +15,7 @@ import {
   LATE_CAPTURE_REFUND_OUTBOX_TYPE,
   buildLateCaptureRefundIdempotencyKey,
 } from "@/lib/orders/late-capture-refund";
+import { ORDER_CONFIRMATION_OUTBOX_TYPE } from "@/lib/orders/order-confirmation-outbox";
 import { safeErrorSummary } from "@/lib/log-redact";
 
 function redactOutboxPayload(payload: unknown): Prisma.InputJsonValue | undefined {
@@ -194,6 +196,9 @@ export async function processOutboxBatch(batchSize = 25): Promise<ProcessOutboxR
               data: { acknowledgedAt: new Date() },
             });
           }
+        } else if (item.type === ORDER_CONFIRMATION_OUTBOX_TYPE) {
+          if (!orderId) throw new Error("Missing orderId in ORDER_CONFIRMATION outbox payload");
+          res = await sendOrderConfirmationEmail(orderId);
         } else if (item.type === "ORDER_SHIPPED" || item.type === "SHIPPED") {
           if (!orderId) throw new Error("Missing orderId in outbox payload");
           res = await sendShipmentNotificationEmail(orderId);
